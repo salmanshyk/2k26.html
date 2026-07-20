@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ArcadeX – Interactive Web Gaming Platform</title>
+  <style>
+    :root{ --bg:#071635; --panel:#082044; --accent:#2dd4bf; --muted:rgba(255,255,255,0.75); }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:linear-gradient(180deg,#04112a 0%,var(--bg) 60%);color:#ffffff;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;display:flex;flex-direction:column;align-items:center;padding:18px}
+    header{width:100%;max-width:1200px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    h1{margin:0;font-size:20px}
+    .subtitle{color:var(--muted);font-size:13px}
+    .container{width:100%;max-width:1200px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:12px;padding:12px;display:grid;grid-template-columns:260px 1fr;gap:14px}
+    .sidebar{background:var(--panel);padding:12px;border-radius:10px;max-height:70vh;overflow:auto}
+    .game-btn{display:block;padding:10px;border-radius:8px;margin-bottom:8px;background:transparent;border:1px solid rgba(255,255,255,0.05);color:#fff;text-align:left;cursor:pointer}
+    .game-btn.active{background:linear-gradient(90deg,rgba(45,212,191,0.08),rgba(59,130,246,0.04));border-color:rgba(45,212,191,0.15)}
+    .panel{background:rgba(255,255,255,0.02);padding:14px;border-radius:10px;min-height:640px;overflow:auto}
+    .controls{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+    button.btn{background:var(--accent);border:none;color:#002; padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+    button.btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#fff}
+    .status{color:var(--muted);margin-top:8px}
+    .ttt-board{display:grid;grid-template-columns:repeat(3,110px);grid-auto-rows:110px;gap:8px;justify-content:center}
+    .cell{display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.18);border-radius:8px;font-size:44px;cursor:pointer}
+    input[type=number]{padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:inherit}
+    .coin{
+  width:150px;
+  height:150px;
+  border-radius:50%;
+  border:4px solid #b45309;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:700;
+  font-size:22px;
+  background:radial-gradient(circle at 30% 30%, #fff6b7, #facc15, #eab308);
+  color:#2b1a00;
+  margin:20px auto;
+  box-shadow:0 0 25px rgba(255,215,0,0.6);
+  transition: transform 0.6s;
+}
+#flip-btn{
+  background:linear-gradient(45deg,#facc15,#eab308);
+  color:black;
+  font-weight:bold;
+  box-shadow:0 0 15px rgba(255,215,0,0.6);
+}
+#coin{
+  background-image: radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+    canvas{background:#02102a;border-radius:8px;display:block;margin:12px auto}
+    .small{width:200px}
+    footer{width:100%;max-width:1200px;text-align:center;color:var(--muted);margin-top:12px;font-size:13px}
+    @media (max-width:900px){.container{grid-template-columns:1fr} .ttt-board{grid-template-columns:repeat(3,80px);grid-auto-rows:80px} }
+    @keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+body {
+  background: linear-gradient(-45deg, #04112a, #071635, #082044, #0f3460);
+  background-size: 400% 400%;
+  animation: gradientMove 8s ease infinite;
+}
+#loader{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background: radial-gradient(circle at top left,#1e3a8a,#0f172a 60%);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:9999;
+  overflow:hidden;
+}
+
+.intro-box{
+  font-size:40px;
+  letter-spacing:2px;
+  text-shadow:0 0 20px rgba(59,130,246,0.8);
+  text-align:center;
+  color:white;
+  animation: zoomIn 1.5s ease;
+}
+
+@keyframes zoomIn{
+  from{transform:scale(0.5);opacity:0;}
+  to{transform:scale(1);opacity:1;}
+}
+
+#whack-board {
+  cursor: crosshair;
+}
+
+
+@keyframes hitEffect {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+#loader::before{
+  content:"";
+  position:absolute;
+  width:300px;
+  height:300px;
+  background:rgba(59,130,246,0.4);
+  filter:blur(120px);
+  border-radius:50%;
+  top:10%;
+  left:10%;
+  animation: moveGlow 6s infinite alternate;
+}
+
+@keyframes moveGlow{
+  from{ transform:translate(0,0); }
+  to{ transform:translate(150px,80px); }
+}
+.college-logo{
+  width:120px;
+  margin-bottom:20px;
+  animation: logoPop 1.5s ease;
+}
+
+@keyframes logoPop{
+  from{ transform:scale(0); opacity:0; }
+  to{ transform:scale(1); opacity:1; }
+}
+#guess{
+  background: linear-gradient(145deg,#1e293b,#0f172a);
+  border-radius:12px;
+  padding:20px;
+  box-shadow:0 0 20px rgba(59,130,246,0.3);
+}
+
+.progress-bar{
+  height:10px;
+  background:#334155;
+  border-radius:6px;
+  margin-top:10px;
+  overflow:hidden;
+}
+
+.progress-fill{
+  height:100%;
+  width:100%;
+  background:#22c55e;
+  transition:width 0.3s ease;
+}
+/* SIMON STYLE */
+#simon{
+  background: linear-gradient(145deg,#0f172a,#1e293b);
+  border-radius:12px;
+  padding:20px;
+  box-shadow:0 0 20px rgba(59,130,246,0.3);
+}
+
+#simon button{
+  width:90px;
+  height:90px;
+  border-radius:50%;
+  border:none;
+  font-size:20px;
+  color:white;
+  transition:all 0.2s ease;
+}
+
+#simon-0{ background:#ef4444; }
+#simon-1{ background:#3b82f6; }
+#simon-2{ background:#22c55e; }
+#simon-3{ background:#eab308; }
+
+#simon button:active{
+  transform:scale(0.9);
+}
+
+.simon-glow{
+  box-shadow:0 0 25px white;
+  transform:scale(1.1);
+}
+  </style>
+</head>
+<body>
+  <div id="loader">
+  <div class="intro-box">
+    <img src="sandip-logo.png" class="college-logo">
+    <h1>ArcadeX</h1>
+    <p>Developed by Team SANDIP</p>
+    <p>Sandip Foundation Polytechnic, Nashik</p>
+  </div>
+</div>
+  <header>
+    <div>
+     <h1>Mini Games Hub 🎮</h1>
+<div class="subtitle">12 Playable Games | Built using HTML, CSS & JavaScript</div>
+      <div class="subtitle"> Best 12 Games </div>
+    </div>
+    <div class="subtitle">Click a game you want to play & it works offline</div>
+  </header>
+
+  <main class="container">
+    <aside class="sidebar">
+      <div style="font-size:13px;margin-bottom:8px;color:var(--muted)">Games</div>
+      <div id="menu">
+        <button class="game-btn active" data-game="ttt">❌⭕ Tic‑Tac‑Toe</button>
+        <button class="game-btn" data-game="guess">🔢 Number Guess</button>
+        <button class="game-btn" data-game="coin">📀 Coin Flip</button>
+        <button class="game-btn" data-game="snake">🐍 Snake</button>
+        <button class="game-btn" data-game="shoot">🎯 Shooting (small balls)</button>
+        <button class="game-btn" data-game="flappy">🐦 Flappy</button>
+
+        <button class="game-btn" data-game="pong">🏓 Pong</button>
+        <button class="game-btn" data-game="memory">🧠 Memory</button>
+        <button class="game-btn" data-game="simon">🔆 Simon</button>
+        <button class="game-btn" data-game="whack">🔨 Whack‑a‑Mole</button>
+        <button class="game-btn" data-game="catch">🥎 Catch</button>
+      </div>
+      <hr style="border:0;border-top:1px dashed rgba(255,255,255,0.04);margin:12px 0">
+      <div style="color:var(--muted);font-size:13px">Controls:
+        <ul style="margin:6px 0 0 16px;padding:0;color:var(--muted)">
+          <li>Arrows / WASD for Snake & Catch paddle</li>
+          <li>Space to flap (Flappy), click to shoot/hit</li>
+          <li>Use mouse to click targets/cards</li>
+        </ul>
+      </div>
+    </aside>
+
+    <section class="panel" id="panel">
+      <!-- Tic Tac Toe -->
+      <div class="game" id="ttt">
+        <h2>Tic‑Tac‑Toe</h2>
+        <div class="controls">
+          <button class="btn" id="ttt-reset">New Game</button>
+          <button class="btn secondary" id="ttt-toggle-ai">Play: Human</button>
+          <div style="margin-left:auto;color:var(--muted)">Turn: <span id="ttt-turn">X</span></div>
+          <div style="color:var(--muted); margin-top:5px;">
+  X Score: <span id="x-score">0</span> |
+  O Score: <span id="o-score">0</span>
+</div>
+        </div>
+        <div class="ttt-board" id="board"></div>
+        <div class="status" id="ttt-status"></div>
+      </div>
+
+      <!-- Number Guess -->
+      <div class="game" id="guess" style="display:none">
+        <h2>Number Guess (1–100)</h2>
+        <div class="controls">
+          <button class="btn" id="guess-new">New</button><button class="btn secondary" id="difficulty-btn">Mode: Easy</button>
+          <div style="margin-left:auto;color:var(--muted)">Attempts: <span id="guess-left">7</span></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input id="guess-input" type="number" min="1" max="100" placeholder="1-100">
+          <button class="btn" id="guess-btn">Guess</button>
+          <button class="btn secondary" id="hint-btn">Hint</button>
+        </div>
+        <div class="status" id="guess-status"></div>
+        <div class="progress-bar">
+  <div class="progress-fill" id="progress-fill"></div>
+</div>
+      </div>
+
+      <!-- Coin Flip -->
+     <div class="game" id="coin" style="display:none; background:linear-gradient(145deg,#064e3b,#022c22); border-radius:12px; padding:20px; box-shadow:inset 0 0 40px rgba(0,0,0,0.6);">
+        <h2>Coin Flip</h2>
+        <div class="controls">
+          <button class="btn" id="flip-btn">Flip</button>
+          <button class="btn secondary" id="flip-reset">Reset</button>
+        </div>
+        <div class="coin" id="coin-face">--</div>
+        <div class="status" id="coin-status"></div>
+      </div>
+
+      <!-- Snake -->
+      <div class="game" id="snake" style="display:none">
+        <h2>Snake</h2>
+        <div class="controls">
+          <button class="btn" id="snake-start">Start</button>
+          <button class="btn secondary" id="snake-reset">Reset</button>
+          <div style="margin-left:auto;color:var(--muted)">Score: <span id="snake-score">0</span> |
+High Score: <span id="snake-high">0</span></div>
+        </div>
+        <canvas id="snake-canvas" width="400" height="400"></canvas>
+        <div class="status" id="snake-status"></div>
+      </div>
+
+      <!-- Shooting (small balls) -->
+      <div class="game" id="shoot" style="display:none">
+        <h2>Shooting Range — Small balls</h2>
+        <div class="controls">
+          <button class="btn" id="shoot-start">Start</button>
+          <button class="btn secondary" id="shoot-reset">Reset</button>
+          <div style="margin-left:auto;color:var(--muted)">Hits: <span id="shoot-hits">0</span></div>
+        </div>
+        <canvas id="shoot-canvas" width="500" height="300"></canvas>
+        <div class="status" id="shoot-status"></div>
+      </div>
+
+      <!-- Flappy -->
+      <div class="game" id="flappy" style="display:none">
+        <h2>Flappy Mini</h2>
+        <div class="controls">
+          <button class="btn" id="flappy-start">Start</button>
+          <button class="btn secondary" id="flappy-reset">Reset</button>
+          <div style="margin-left:auto;color:var(--muted)">Score: <span id="flappy-score">0</span></div>
+        </div>
+        <canvas id="flappy-canvas" width="400" height="400"></canvas>
+        <div class="status" id="flappy-status"></div>
+      </div>
+
+    
+
+      <!-- Pong -->
+      <div class="game" id="pong" style="display:none">
+        <h2>Pong (vs simple AI)</h2>
+        <div class="controls">
+          <button class="btn" id="pong-start">Start</button>
+          <button class="btn secondary" id="pong-reset">Reset</button>
+          <button class="btn secondary" id="pong-mode">Mode: AI</button>
+          <button class="btn secondary" id="pong-difficulty">Difficulty: Medium</button>
+        </div>
+        <canvas id="pong-canvas" width="600" height="320"></canvas>
+        <div id="pong-message" style="text-align:center;margin-top:10px;font-weight:bold;"></div>
+        <div class="status" id="pong-status"></div>
+      </div>
+
+      <!-- Memory -->
+      <div class="game" id="memory" style="display:none">
+        <h2>Memory Match (6 pairs)</h2>
+        <div class="controls">
+          <button class="btn" id="mem-new">New</button>
+        </div>
+        <div id="mem-board" style="display:grid;grid-template-columns:repeat(4,90px);gap:8px;justify-content:center;margin-top:8px"></div>
+        <div class="status" id="mem-status"></div>
+      </div>
+
+      <!-- Simon -->
+      <div class="game" id="simon" style="display:none">
+        <h2>Simon Says</h2>
+        <div class="controls">
+          <button class="btn" id="simon-start">Start</button>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+          <button class="btn secondary small" id="simon-0">1</button>
+          <button class="btn secondary small" id="simon-1">2</button>
+          <button class="btn secondary small" id="simon-2">3</button>
+          <button class="btn secondary small" id="simon-3">4</button>
+        </div>
+        <div style="color:var(--muted);margin-bottom:8px">
+Level: <span id="simon-level">1</span>
+</div>
+        <div class="status" id="simon-status"></div>
+      </div>
+
+      <!-- Whack-a-Mole -->
+      <div class="game" id="whack" style="display:none">
+        <h2>Whack‑a‑Mole</h2>
+        <div class="controls">
+          <button class="btn" id="whack-start">Start</button>
+          <button class="btn secondary" id="whack-reset">Reset</button>
+          <div style="margin-left:auto;color:var(--muted)">Score: <span id="whack-score">0</span> |
+High Score: <span id="whack-high">0</span></div>
+        </div>
+        <div id="whack-board" style="display:grid;grid-template-columns:repeat(4,80px);gap:8px;justify-content:center;margin-top:12px"></div>
+      </div>
+
+      <!-- Catch -->
+      <div class="game" id="catch" style="display:none">
+        <h2>Catch the Falling Items</h2>
+        <div class="controls">
+          <button class="btn" id="catch-start">Start</button>
+          <button class="btn secondary" id="catch-reset">Reset</button>
+          <button class="btn secondary" onclick="setEasy()">Easy</button>
+<button class="btn secondary" onclick="setMedium()">Medium</button>
+<button class="btn secondary" onclick="setHard()">Hard</button>
+          <div style="margin-left:auto;color:var(--muted)">Score: <span id="catch-score">0</span></div>
+        </div>
+        <canvas id="catch-canvas" width="480" height="320"></canvas>
+        <div class="status" id="catch-status"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer>Developed by Team SANDIP 2026 | Salman, swaroop, Nikhil, Ritesh & Team</footer>
+
+  <script>
+  // UI switching
+  const menu = document.getElementById('menu'); const gameBtns = Array.from(menu.querySelectorAll('.game-btn')); const games = document.querySelectorAll('.game');
+  function showGame(name){ games.forEach(g=> g.style.display = g.id===name?'':'none'); gameBtns.forEach(b=> b.classList.toggle('active', b.dataset.game===name)); }
+  menu.addEventListener('click', e=>{ const b = e.target.closest('.game-btn'); if(!b) return; showGame(b.dataset.game); });
+
+  // ---------- TTT ----------
+  const boardEl = document.getElementById('board'); const tttReset = document.getElementById('ttt-reset'); const tttToggleAi = document.getElementById('ttt-toggle-ai'); const tttTurnEl = document.getElementById('ttt-turn'); const tttStatus = document.getElementById('ttt-status');
+  let tttBoard = Array(9).fill(''), tttTurn='X', tttOver=false, tttAi=false;
+  let xScore = 0;
+let oScore = 0;
+let winSound = new Audio("eaglaxle-gaming-victory-464016.mp3");
+let loseSound = new Audio("drummusiclooper5000-lose-sfx-365579.mp3");
+  function renderBoard(){ boardEl.innerHTML=''; tttBoard.forEach((v,i)=>{ const c=document.createElement('div'); c.className='cell'; c.dataset.i=i; c.textContent=v; c.addEventListener('click', ()=>{ if(tttOver) return; if(tttBoard[i]) return; makeMove(i); }); boardEl.appendChild(c); }); tttTurnEl.textContent=tttTurn; }
+  function checkWinner(b){ const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; for(const w of wins){ const [a,c,d]=w; if(b[a] && b[a]===b[c] && b[a]===b[d]) return b[a]; } if(b.every(x=>x)) return 'draw'; return null; }
+  function makeMove(i){ if(tttBoard[i]||tttOver) return; tttBoard[i]=tttTurn; renderBoard(); const res=checkWinner(tttBoard); if(res){
+    tttOver=true;
+
+   if(res){
+    tttOver=true;
+
+    if(res === 'X'){
+        xScore++;
+        document.getElementById("x-score").textContent = xScore;
+
+        winSound.currentTime = 0;
+        winSound.play().catch(error => console.log("Sound error:", error));
+    }
+    else if(res === 'O'){
+        oScore++;
+        document.getElementById("o-score").textContent = oScore;
+
+        if(tttAi){
+            loseSound.currentTime = 0;
+            loseSound.play().catch(error => console.log("Sound error:", error));
+        } else {
+            winSound.currentTime = 0;
+            winSound.play().catch(error => console.log("Sound error:", error));
+        }
+    }
+
+    tttStatus.textContent = res==='draw' ? 'Draw!' : (res + ' wins!');
+    return;
+}
+
+    tttStatus.textContent = res==='draw' ? 'Draw!' : (res + ' wins!');
+    return;
+} tttTurn = tttTurn==='X'?'O':'X'; if(tttAi && tttTurn==='O') setTimeout(aiMove,250); }
+  function aiMove(){ for(let i=0;i<9;i++) if(!tttBoard[i]){ const c=tttBoard.slice(); c[i]='O'; if(checkWinner(c)==='O'){ makeMove(i); return; } } for(let i=0;i<9;i++) if(!tttBoard[i]){ const c=tttBoard.slice(); c[i]='X'; if(checkWinner(c)==='X'){ makeMove(i); return; } } if(!tttBoard[4]){ makeMove(4); return; } const empties = tttBoard.map((v,i)=>v?null:i).filter(x=>x!==null); const pick = empties[Math.floor(Math.random()*empties.length)]; if(pick!=null) makeMove(pick); }
+  function tttNew(){ tttBoard=Array(9).fill(''); tttTurn='X'; tttOver=false; tttStatus.textContent=''; renderBoard(); } tttReset.addEventListener('click', tttNew); tttToggleAi.addEventListener('click', ()=>{ tttAi=!tttAi; tttToggleAi.textContent = tttAi? 'Play: Vs Computer' : 'Play: Human'; if(tttAi && tttTurn==='O') aiMove(); }); tttNew();
+
+  // ---------- Number Guess ----------
+const guessNew = document.getElementById('guess-new');
+const guessBtn = document.getElementById('guess-btn');
+const guessInput = document.getElementById('guess-input');
+const guessStatus = document.getElementById('guess-status');
+const guessLeft = document.getElementById('guess-left');
+const hintBtn = document.getElementById('hint-btn');
+const difficultyBtn = document.getElementById("difficulty-btn");
+const progressFill = document.getElementById("progress-fill");
+
+let secret = null;
+let attempts = 7;
+let maxNumber = 100;
+
+function newRound(){
+    secret = Math.floor(Math.random() * maxNumber) + 1;
+    attempts = 7;
+    guessLeft.textContent = attempts;
+    guessStatus.textContent = 'Guess a number 1–' + maxNumber;
+    guessInput.value = '';
+    guessInput.disabled = false;
+    progressFill.style.width = "100%";
+    document.getElementById("guess").style.boxShadow =
+    "0 0 20px rgba(59,130,246,0.3)";
+}
+
+guessNew.addEventListener('click', newRound);
+
+difficultyBtn.addEventListener("click", function(){
+    if(maxNumber === 100){
+        maxNumber = 200;
+        difficultyBtn.textContent = "Mode: Hard";
+    } else {
+        maxNumber = 100;
+        difficultyBtn.textContent = "Mode: Easy";
+    }
+    newRound();
+});
+
+guessBtn.addEventListener('click', ()=>{
+
+    if(attempts <= 0){
+        return;
+    }
+
+    const v = parseInt(guessInput.value,10);
+
+    if(!v || v<1 || v>maxNumber){
+        guessStatus.textContent = 'Enter 1–' + maxNumber;
+        return;
+    }
+
+    attempts--;
+    guessLeft.textContent = attempts;
+    progressFill.style.width = (attempts/7)*100 + "%";
+
+    if(v === secret){
+        document.getElementById("guess").style.boxShadow =
+        "0 0 30px #22c55e";
+
+        guessStatus.textContent = `Correct! ${secret}`;
+        guessInput.disabled = true;
+        return;
+    }
+
+    if(attempts === 0){
+        guessStatus.textContent = `Out! It was ${secret}`;
+        guessInput.disabled = true;
+        return;
+    }
+
+    guessStatus.textContent = v<secret ? 'Too low' : 'Too high';
+});
+
+hintBtn.addEventListener('click', ()=>{
+    if(secret==null || attempts<=0) return;
+    const half = secret <= maxNumber/2 ? `<=${maxNumber/2}` : `>${maxNumber/2}`;
+    guessStatus.textContent = `Hint: ${half}`;
+});
+
+newRound();
+  // ---------- Coin Flip ----------
+  const flipBtn = document.getElementById('flip-btn'); const flipReset = document.getElementById('flip-reset'); const coinFace = document.getElementById('coin-face'); const coinStatus = document.getElementById('coin-status'); let flipCount=0; if(flipBtn){ flipBtn.addEventListener('click', ()=>{ coinFace.classList.remove('flip-anim'); void coinFace.offsetWidth; coinFace.classList.add('flip-anim'); flipCount++; const res=Math.random()<0.5?'HEADS':'TAILS'; setTimeout(()=>{ coinFace.textContent=res; coinStatus.textContent=`Result: ${res} (#${flipCount})`; },420); }); } if(flipReset){ flipReset.addEventListener('click', ()=>{ flipCount=0; coinFace.textContent='--'; coinStatus.textContent=''; }); }
+
+  // ---------- Snake ----------
+  (function(){ const canvas = document.getElementById('snake-canvas'); if(!canvas) return; const ctx = canvas.getContext('2d'); const startBtn=document.getElementById('snake-start'); const resetBtn=document.getElementById('snake-reset'); const scoreEl=document.getElementById('snake-score'); const highScoreEl = document.getElementById('snake-high');
+let highScore = localStorage.getItem("snakeHighScore") || 0;
+highScoreEl.textContent = highScore; const status=document.getElementById('snake-status'); const gridSize=20; let cell = canvas.width/gridSize; let snake, dir, food, running, score, timer;
+    function init(){ snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}]; dir={x:1,y:0}; placeFood(); score=0; scoreEl.textContent=score; running=false; status.textContent=''; }
+    function placeFood(){ food={x:Math.floor(Math.random()*gridSize), y:Math.floor(Math.random()*gridSize)}; if(snake.some(s=>s.x===food.x && s.y===food.y)) placeFood(); }
+    function draw(){ ctx.clearRect(0,0,canvas.width,canvas.height); cell = canvas.width/gridSize; // Draw Apple
+let fx = food.x * cell;
+let fy = food.y * cell;
+
+// Apple body
+ctx.fillStyle = "red";
+ctx.beginPath();
+ctx.arc(fx + cell/2, fy + cell/2, cell/2 - 2, 0, Math.PI * 2);
+ctx.fill();
+
+// Apple leaf
+ctx.fillStyle = "green";
+ctx.beginPath();
+ctx.ellipse(fx + cell/2, fy + 5, 6, 4, Math.PI/4, 0, Math.PI * 2);
+ctx.fill();
+
+// Apple stem
+ctx.strokeStyle = "brown";
+ctx.beginPath();
+ctx.moveTo(fx + cell/2, fy + 8);
+ctx.lineTo(fx + cell/2, fy + 2);
+ctx.stroke();// Draw snake body
+snake.forEach((s, index)=>{
+
+    if(index === 0){
+        // HEAD
+        ctx.fillStyle = "#22c55e"; // green head
+        ctx.fillRect(s.x*cell+1, s.y*cell+1, cell-2, cell-2);
+
+        // Eyes
+        ctx.fillStyle = "white";
+        ctx.beginPath();
+        ctx.arc(s.x*cell + cell*0.3, s.y*cell + cell*0.3, 3, 0, Math.PI*2);
+        ctx.arc(s.x*cell + cell*0.7, s.y*cell + cell*0.3, 3, 0, Math.PI*2);
+        ctx.fill();
+
+        // Mouth
+        ctx.strokeStyle = "black";
+        ctx.beginPath();
+        ctx.arc(s.x*cell + cell*0.5, s.y*cell + cell*0.6, 5, 0, Math.PI);
+        ctx.stroke();
+
+    } else {
+        // BODY
+        ctx.fillStyle = "#3b82f6";
+        ctx.fillRect(s.x*cell+1, s.y*cell+1, cell-2, cell-2);
+    }
+
+});}
+    function step(){ const head={x:snake[0].x+dir.x, y:snake[0].y+dir.y}; head.x=(head.x+gridSize)%gridSize; head.y=(head.y+gridSize)%gridSize; if(snake.some(s=>s.x===head.x && s.y===head.y)){ running=false; status.textContent='Game Over'; clearInterval(timer); return; } snake.unshift(head);if(head.x===food.x && head.y===food.y){
+    score++;
+    scoreEl.textContent = score;
+
+    if(score > highScore){
+        highScore = score;
+        localStorage.setItem("snakeHighScore", highScore);
+        highScoreEl.textContent = highScore;
+    }
+
+    placeFood();
+ } else snake.pop(); draw(); }
+    window.addEventListener('keydown', e=>{ if(document.getElementById('snake').style.display==='none') return; const k=e.key; if((k==='ArrowUp'||k==='w'||k==='W') && dir.y!==1) dir={x:0,y:-1}; if((k==='ArrowDown'||k==='s'||k==='S') && dir.y!==-1) dir={x:0,y:1}; if((k==='ArrowLeft'||k==='a'||k==='A') && dir.x!==1) dir={x:-1,y:0}; if((k==='ArrowRight'||k==='d'||k==='D') && dir.x!==-1) dir={x:1,y:0}; });
+    startBtn.addEventListener('click', ()=>{ if(running) return; init(); running=true; timer=setInterval(step,110); }); resetBtn.addEventListener('click', ()=>{ running=false; clearInterval(timer); init(); draw(); }); init(); draw(); })();
+
+  // ---------- Shooting (small balls) ----------
+  (function(){ const canvas=document.getElementById('shoot-canvas'); if(!canvas) return; const ctx=canvas.getContext('2d'); const startBtn=document.getElementById('shoot-start'); const resetBtn=document.getElementById('shoot-reset'); const hitsEl=document.getElementById('shoot-hits'); const status=document.getElementById('shoot-status'); let targets=[], running=false, hits=0, timer; let arrowX = null;
+let arrowY = null; const BALL_R = 10; // small balls
+    function spawn(){ targets=[]; for(let i=0;i<10;i++){ targets.push({x:30+Math.random()*(canvas.width-60), y:20+Math.random()*(canvas.height-40), r:BALL_R, vx:(Math.random()*1.2-0.6), vy:(Math.random()*1.2-0.6)}); } }
+   function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // 🪵 Wooden Background
+    const woodGradient = ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+    woodGradient.addColorStop(0,"#8b5a2b");
+    woodGradient.addColorStop(1,"#5c3317");
+    ctx.fillStyle = woodGradient;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // 🎯 Targets
+    for(const t of targets){
+
+        // Outer red
+        ctx.beginPath();
+        ctx.fillStyle="red";
+        ctx.arc(t.x,t.y,t.r,0,Math.PI*2);
+        ctx.fill();
+
+        // Middle white
+        ctx.beginPath();
+        ctx.fillStyle="white";
+        ctx.arc(t.x,t.y,t.r*0.65,0,Math.PI*2);
+        ctx.fill();
+
+        // Inner red
+        ctx.beginPath();
+        ctx.fillStyle="red";
+        ctx.arc(t.x,t.y,t.r*0.35,0,Math.PI*2);
+        ctx.fill();
+        // 🏹 Draw Arrow
+if(arrowX !== null && arrowY !== null){
+    ctx.strokeStyle="yellow";
+    ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.moveTo(canvas.width/2, canvas.height);
+    ctx.lineTo(arrowX, arrowY);
+    ctx.stroke();
+}
+    }
+}
+    function update(){ for(const t of targets){ t.x += t.vx; t.y += t.vy; if(t.x < t.r || t.x > canvas.width - t.r) t.vx *= -1; if(t.y < t.r || t.y > canvas.height - t.r) t.vy *= -1; } draw(); }
+    canvas.addEventListener('click', e=>{ if(!running) return; const rect=canvas.getBoundingClientRect(); const x=e.clientX-rect.left, y=e.clientY-rect.top; for(let i=targets.length-1;i>=0;i--){ const t=targets[i]; const d=Math.hypot(t.x-x,t.y-y); if(d<=t.r){ targets.splice(i,1); hits++; hitsEl.textContent=hits; // ➤ Arrow effect
+arrowX = x;
+arrowY = y;
+
+setTimeout(()=>{
+   arrowX = null;
+   arrowY = null;
+},300); status.textContent='Hit!'; draw(); return; } } status.textContent='Miss'; });
+    startBtn.addEventListener('click', ()=>{ if(running) return; running=true; hits=0; hitsEl.textContent=hits; spawn(); draw(); status.textContent=''; timer=setInterval(update,40); });
+    resetBtn.addEventListener('click', ()=>{ running=false; clearInterval(timer); hits=0; hitsEl.textContent=hits; spawn(); draw(); status.textContent=''; }); spawn(); draw(); })();
+
+  // ---------- Flappy ----------
+  (function(){ const canvas=document.getElementById('flappy-canvas'); if(!canvas) return; const ctx=canvas.getContext('2d'); const startBtn=document.getElementById('flappy-start'); const resetBtn=document.getElementById('flappy-reset'); const scoreEl=document.getElementById('flappy-score'); const status=document.getElementById('flappy-status'); let bird, pipes, gravity, tick, running, timer; function init(){ bird={x:60,y:200,vy:0}; gravity=0.6; pipes=[]; tick=0; running=false; scoreEl.textContent=0; status.textContent=''; }
+    function spawnPipe(){ const gap=110; const top = Math.random()*(canvas.height - gap - 40) + 20; pipes.push({x:canvas.width,y:0, top:top}); }
+   function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // 🌤 SKY
+    let skyGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    skyGradient.addColorStop(0, "#60a5fa");
+    skyGradient.addColorStop(1, "#3b82f6");
+    ctx.fillStyle = skyGradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // ☁ CLOUDS
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.arc(80, 80, 25, 0, Math.PI * 2);
+    ctx.arc(110, 80, 30, 0, Math.PI * 2);
+    ctx.arc(140, 80, 25, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(300, 120, 20, 0, Math.PI * 2);
+    ctx.arc(325, 120, 25, 0, Math.PI * 2);
+    ctx.arc(350, 120, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 🟢 PIPES (Gradient Version)
+    for(const p of pipes){
+
+        const pipeWidth = 50;
+        const gap = 110;
+
+        const gradient = ctx.createLinearGradient(p.x, 0, p.x + pipeWidth, 0);
+        gradient.addColorStop(0, "#14532d");
+        gradient.addColorStop(0.5, "#22c55e");
+        gradient.addColorStop(1, "#14532d");
+
+        ctx.fillStyle = gradient;
+
+        // Top
+        ctx.fillRect(p.x, 0, pipeWidth, p.top);
+
+        // Bottom
+        ctx.fillRect(p.x, p.top + gap, pipeWidth, canvas.height - (p.top + gap));
+
+        // Caps
+        ctx.fillStyle = "#166534";
+        ctx.fillRect(p.x - 5, p.top - 15, pipeWidth + 10, 15);
+        ctx.fillRect(p.x - 5, p.top + gap, pipeWidth + 10, 15);
+    }
+
+    // 🐦 BIRD
+    ctx.fillStyle = "yellow";
+    ctx.beginPath();
+    ctx.arc(bird.x, bird.y, 10, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "orange";
+    ctx.beginPath();
+    ctx.ellipse(bird.x - 3, bird.y + 2, 6, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.arc(bird.x + 4, bird.y - 3, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "black";
+    ctx.beginPath();
+    ctx.arc(bird.x + 4, bird.y - 3, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "orange";
+    ctx.beginPath();
+    ctx.moveTo(bird.x + 10, bird.y);
+    ctx.lineTo(bird.x + 15, bird.y - 3);
+    ctx.lineTo(bird.x + 15, bird.y + 3);
+    ctx.closePath();
+    ctx.fill();
+}
+
+
+    function step(){ bird.vy += gravity; bird.y += bird.vy; if(bird.y>canvas.height || bird.y<0){ gameOver(); return; } for(const p of pipes) p.x -=2.6; if(tick%90===0) spawnPipe(); if(pipes.length && pipes[0].x < -60) { pipes.shift(); scoreEl.textContent = parseInt(scoreEl.textContent||0)+1; } for(const p of pipes){ if(bird.x+10>p.x && bird.x-10<p.x+50){ if(bird.y-10 < p.top || bird.y+10 > p.top+110){ gameOver(); return; } } } draw(); tick++; }
+    function flap(){ bird.vy = -8; }
+    function gameOver(){ running=false; status.textContent='Game Over'; clearInterval(timer); }
+    window.addEventListener('keydown', (e)=>{ if(document.getElementById('flappy').style.display==='none') return; if(e.code==='Space'){ if(!running) startBtn.click(); flap(); e.preventDefault(); } });
+    startBtn.addEventListener('click', ()=>{ if(running) return; init(); running=true; timer=setInterval(step,20); }); resetBtn.addEventListener('click', ()=>{ running=false; clearInterval(timer); init(); draw(); }); init(); draw(); })();
+
+  
+// ---------- Pong Pro Edition ----------
+(function(){
+
+  const canvas = document.getElementById('pong-canvas');
+  if(!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  const startBtn = document.getElementById('pong-start');
+  const resetBtn = document.getElementById('pong-reset');
+  const modeBtn = document.getElementById('pong-mode');
+  const diffBtn = document.getElementById('pong-difficulty');
+  const message = document.getElementById('pong-message');
+
+  const hitSound = new Audio("HIT.MP3");
+  const scoreSound = new Audio("SCORE.MP3");
+
+  let mode = "ai";
+  let difficulty = "medium";
+  let winLimit = 5;
+
+  let aiSpeed = 3;
+
+  let paddleH = 80;
+  let playerScore = 0;
+  let opponentScore = 0;
+
+  let left = {x:20, y:120, w:12, h:paddleH};
+  let right = {x:canvas.width-32, y:120, w:12, h:paddleH};
+
+  let ball = {x:canvas.width/2,y:canvas.height/2,vx:4,vy:2,r:8};
+
+  let timer, speedInterval;
+  let running = false;
+
+  function setDifficulty(){
+    if(difficulty==="easy") aiSpeed=2;
+    if(difficulty==="medium") aiSpeed=3;
+    if(difficulty==="hard") aiSpeed=5;
+  }
+
+  function drawBackground(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const bg = ctx.createLinearGradient(0,0,0,canvas.height);
+    bg.addColorStop(0,"#0f172a");
+    bg.addColorStop(1,"#1e293b");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.strokeStyle="rgba(255,255,255,0.3)";
+    ctx.setLineDash([10,10]);
+    ctx.beginPath();
+    ctx.moveTo(canvas.width/2,0);
+    ctx.lineTo(canvas.width/2,canvas.height);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawPaddle(p){
+    ctx.shadowColor="#22c55e";
+    ctx.shadowBlur=15;
+    ctx.fillStyle="#22c55e";
+    ctx.fillRect(p.x,p.y,p.w,p.h);
+    ctx.shadowBlur=0;
+  }
+
+  function drawBall(){
+    ctx.beginPath();
+    ctx.shadowColor="#3b82f6";
+    ctx.shadowBlur=15;
+    ctx.fillStyle="#3b82f6";
+    ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);
+    ctx.fill();
+    ctx.shadowBlur=0;
+  }
+
+  function drawScore(){
+    ctx.fillStyle="white";
+    ctx.font="40px Arial";
+    ctx.fillText(playerScore,canvas.width/4,50);
+    ctx.fillText(opponentScore,canvas.width*3/4,50);
+  }
+
+  function draw(){
+    drawBackground();
+    drawPaddle(left);
+    drawPaddle(right);
+    drawBall();
+    drawScore();
+  }
+
+  function resetBall(){
+    ball.x=canvas.width/2;
+    ball.y=canvas.height/2;
+    ball.vx=(Math.random()>0.5?4:-4);
+    ball.vy=2;
+  }
+
+  function checkWinner(){
+    if(playerScore>=winLimit){
+      message.textContent="🏆 Player 1 Wins!";
+      resetGame();
+    }
+    if(opponentScore>=winLimit){
+      message.textContent= mode==="ai" ? "💻 Computer Wins!" : "🏆 Player 2 Wins!";
+      resetGame();
+    }
+  }
+
+  function step(){
+    ball.x+=ball.vx;
+    ball.y+=ball.vy;
+
+    if(ball.y<ball.r||ball.y>canvas.height-ball.r) ball.vy*=-1;
+
+    if(ball.x<left.x+left.w && ball.y>left.y && ball.y<left.y+left.h){
+      ball.vx*=-1.05;
+      hitSound.play();
+    }
+
+    if(ball.x>right.x && ball.y>right.y && ball.y<right.y+right.h){
+      ball.vx*=-1.05;
+      hitSound.play();
+    }
+
+    if(ball.x<0){
+      opponentScore++;
+      scoreSound.play();
+      resetBall();
+      checkWinner();
+    }
+
+    if(ball.x>canvas.width){
+      playerScore++;
+      scoreSound.play();
+      resetBall();
+      checkWinner();
+    }
+
+    if(mode==="ai"){
+      if(right.y+right.h/2<ball.y) right.y+=aiSpeed;
+      if(right.y+right.h/2>ball.y) right.y-=aiSpeed;
+    }
+
+    draw();
+  }
+
+  window.addEventListener('keydown',(e)=>{
+    if(e.key==='w'||e.key==='W') left.y-=15;
+    if(e.key==='s'||e.key==='S') left.y+=15;
+
+    if(mode==="multi"){
+      if(e.key==='ArrowUp') right.y-=15;
+      if(e.key==='ArrowDown') right.y+=15;
+    }
+
+    left.y=Math.max(0,Math.min(canvas.height-left.h,left.y));
+    right.y=Math.max(0,Math.min(canvas.height-right.h,right.y));
+  });
+
+  function increaseSpeed(){
+    ball.vx*=1.05;
+    ball.vy*=1.05;
+  }
+
+  startBtn.addEventListener('click',()=>{
+    if(running) return;
+    message.textContent="";
+    running=true;
+    timer=setInterval(step,16);
+    speedInterval=setInterval(increaseSpeed,5000);
+  });
+
+  function resetGame(){
+    running=false;
+    clearInterval(timer);
+    clearInterval(speedInterval);
+    playerScore=0;
+    opponentScore=0;
+    resetBall();
+    draw();
+  }
+
+  resetBtn.addEventListener('click',resetGame);
+
+  modeBtn.addEventListener('click',()=>{
+    mode=mode==="ai"?"multi":"ai";
+    modeBtn.textContent="Mode: "+(mode==="ai"?"AI":"Multiplayer");
+  });
+
+  diffBtn.addEventListener('click',()=>{
+    if(difficulty==="easy") difficulty="medium";
+    else if(difficulty==="medium") difficulty="hard";
+    else difficulty="easy";
+    diffBtn.textContent="Difficulty: "+difficulty.charAt(0).toUpperCase()+difficulty.slice(1);
+    setDifficulty();
+  });
+
+  setDifficulty();
+  draw();
+
+})();
+  // ---------- Memory ----------
+  (function(){ const board=document.getElementById('mem-board'); const status=document.getElementById('mem-status'); const newBtn=document.getElementById('mem-new'); if(!board) return; let cards=[], first=null, second=null, lock=false, matches=0;
+    function init(){ const vals=[1,1,2,2,3,3,4,4,5,5,6,6]; vals.sort(()=>Math.random()-0.5); cards=vals.map((v,i)=>({v,el:null,found:false})); board.innerHTML=''; cards.forEach((c,i)=>{ const d=document.createElement('div'); d.style.width='90px'; d.style.height='90px'; d.style.borderRadius='8px'; d.style.background='rgba(255,255,255,0.04)'; d.style.display='flex'; d.style.alignItems='center'; d.style.justifyContent='center'; d.style.cursor='pointer'; d.style.fontSize='28px'; d.textContent='?'; d.addEventListener('click', ()=> flip(i)); board.appendChild(d); c.el=d; }); first=second=null; lock=false; matches=0; status.textContent='Find pairs'; }
+    function flip(i){ if(lock) return; const c=cards[i]; if(c.found || c===first) return; c.el.textContent=c.v; if(!first) { first=c; return; } second=c; lock=true; if(first.v===second.v){ first.found=second.found=true; matches++; status.textContent = 'Match!'; lock=false; first=second=null; if(matches===6) status.textContent='You won!'; } else { status.textContent='Try again'; setTimeout(()=>{ first.el.textContent='?'; second.el.textContent='?'; lock=false; first=second=null; },700); } }
+    newBtn.addEventListener('click', init); init(); })();
+
+ // ---------- Simon ----------
+const levelEl = document.getElementById("simon-level");
+let level = 1;
+
+(function(){
+  const startBtn = document.getElementById('simon-start');
+  const status = document.getElementById('simon-status');
+  const buttons = [0,1,2,3].map(i => document.getElementById('simon-'+i));
+  if(!startBtn) return;
+
+  let seq = [];
+  let playerIdx = 0;
+  let running = false;
+
+  function flash(i){
+    const b = buttons[i];
+    b.classList.add("simon-glow");
+    setTimeout(()=>{
+      b.classList.remove("simon-glow");
+    },300);
+  }
+
+  function next(){
+    seq.push(Math.floor(Math.random()*4));
+    levelEl.textContent = level;
+    level++;
+    playSeq();
+  }
+
+  function playSeq(){
+    running = true;
+    let i = 0;
+
+    const t = setInterval(()=>{
+      flash(seq[i]);
+      i++;
+
+      if(i >= seq.length){
+        clearInterval(t);
+        running = false;
+        playerIdx = 0;
+        status.textContent = 'Your turn';
+      }
+    },600);
+  }
+
+  buttons.forEach((b,i)=>
+    b.addEventListener('click', ()=>{
+      if(running) return;
+
+      flash(i);
+
+      if(seq[playerIdx] === i){
+        playerIdx++;
+
+        if(playerIdx === seq.length){
+          status.textContent = 'Good! Next round.';
+          setTimeout(next,700);
+        }
+
+      } else {
+        status.textContent = 'Wrong! Press Start';
+        seq = [];
+        level = 1;
+        levelEl.textContent = level;
+      }
+    })
+  );
+
+  startBtn.addEventListener('click', ()=>{
+    seq = [];
+    level = 1;
+    levelEl.textContent = level;
+    next();
+    status.textContent = 'Watch the sequence';
+  });
+
+})();
+ // ---------- Whack-a-Mole ----------
+(function(){
+  const board = document.getElementById('whack-board');
+  const startBtn = document.getElementById('whack-start');
+  const resetBtn = document.getElementById('whack-reset');
+  const scoreEl = document.getElementById('whack-score');const highScoreEl = document.getElementById('whack-high');
+
+let highScore = localStorage.getItem("whackHighScore") || 0;
+highScoreEl.textContent = highScore;
+
+  let score = 0;
+  let timer = null;
+  let currentHole = null;
+
+  // Create 16 holes
+  function createBoard(){
+    board.innerHTML = "";
+    for(let i=0;i<16;i++){
+      const hole = document.createElement("div");
+      hole.style.width="80px";
+      hole.style.height="80px";
+      hole.style.background="#1e293b";
+      hole.style.display="flex";
+      hole.style.alignItems="center";
+      hole.style.justifyContent="center";
+      hole.style.fontSize="30px";
+      hole.style.borderRadius="10px";
+      hole.style.cursor="pointer";
+      board.appendChild(hole);
+    }
+  }
+
+  function showMole(){
+    const holes = board.children;
+    if(currentHole){
+      currentHole.textContent="";
+    }
+
+    const randomIndex = Math.floor(Math.random()*holes.length);
+    currentHole = holes[randomIndex];
+    currentHole.textContent="🐹";  // mole emoji
+  }
+
+  function startGame(){
+    score=0;
+    scoreEl.textContent=score;
+    createBoard();
+    showMole();
+
+    timer = setInterval(showMole, 800);
+  }
+
+  function resetGame(){
+    clearInterval(timer);
+    score=0;
+    scoreEl.textContent=score;
+    board.innerHTML="";
+  }
+
+  // Hit Logic
+  board.addEventListener("click",(e)=>{
+    if(e.target && e.target.textContent==="🐹"){
+      score++;
+      scoreEl.textContent=score;if(score > highScore){
+    highScore = score;
+    localStorage.setItem("whackHighScore", highScore);
+    highScoreEl.textContent = highScore;
+}
+
+      // Worm effect
+      e.target.textContent="🪱";
+      e.target.style.animation="hitEffect 0.3s";
+
+      setTimeout(()=>{
+        e.target.textContent="";
+        e.target.style.animation="";
+      },400);
+    }
+  });
+
+  startBtn.addEventListener("click", startGame);
+  resetBtn.addEventListener("click", resetGame);
+
+  createBoard();
+})();
+  // ---------- Catch ----------
+  (function(){ const canvas=document.getElementById('catch-canvas'); if(!canvas) return; const ctx=canvas.getContext('2d'); const startBtn=document.getElementById('catch-start'); const resetBtn=document.getElementById('catch-reset'); const scoreEl=document.getElementById('catch-score'); let bucket={x:200,w:100},
+    items=[],
+    running=false,
+    timer,
+    fallSpeed=3,
+    spawnChance=0.05;
+    function init(){ bucket.x=(canvas.width-bucket.w)/2; items=[]; scoreEl.textContent=0; }
+   function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // 🌤 Sky background
+  const sky = ctx.createLinearGradient(0,0,0,canvas.height);
+  sky.addColorStop(0,"#60a5fa");
+  sky.addColorStop(1,"#3b82f6");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  // 🧺 Basket (Net look)
+  ctx.fillStyle='#8b5a2b';
+  ctx.fillRect(bucket.x, canvas.height-24, bucket.w, 16);
+
+  ctx.strokeStyle="white";
+  for(let i=0;i<bucket.w;i+=10){
+    ctx.beginPath();
+    ctx.moveTo(bucket.x+i, canvas.height-24);
+    ctx.lineTo(bucket.x+i, canvas.height-8);
+    ctx.stroke();
+  }
+
+  // 🎾 Items
+  for(const it of items){
+    if(it.type==="bomb"){
+      ctx.font="18px Arial";
+      ctx.fillText("💣", it.x-8, it.y+5);
+    } else {
+      ctx.beginPath();
+      ctx.fillStyle='#ffb86b';
+      ctx.arc(it.x,it.y,8,0,Math.PI*2);
+      ctx.fill();
+    }
+  }
+}
+function step(){
+
+  for(let i=items.length-1;i>=0;i--){
+
+    items[i].y += fallSpeed;
+
+    if(items[i].y > canvas.height-24){
+
+      if(items[i].x > bucket.x && items[i].x < bucket.x+bucket.w){
+
+        if(items[i].type==="bomb"){
+          alert("💣 Boom! Game Over");
+          running=false;
+          clearInterval(timer);
+          init();
+          draw();
+          return;
+        }
+
+        scoreEl.textContent = parseInt(scoreEl.textContent||0)+1;
+      }
+
+      items.splice(i,1);
+    }
+  }
+
+  if(Math.random()<spawnChance){
+    const type = Math.random()<0.8 ? "ball" : "bomb";
+    items.push({
+      x:Math.random()*canvas.width,
+      y:0,
+      type:type
+    });
+  }
+
+  draw();
+}
+    window.addEventListener('keydown', e=>{ if(document.getElementById('catch').style.display==='none') return; if(e.key==='ArrowLeft' || e.key==='a') bucket.x = Math.max(0, bucket.x-20); if(e.key==='ArrowRight' || e.key==='d') bucket.x = Math.min(canvas.width-bucket.w, bucket.x+20); draw(); });
+    startBtn.addEventListener('click', ()=>{ if(running) return; init(); running=true; timer=setInterval(step,40); }); resetBtn.addEventListener('click', ()=>{ running=false; clearInterval(timer); init(); draw(); }); function setEasy(){
+  fallSpeed=2;
+  spawnChance=0.03;
+}
+
+function setMedium(){
+  fallSpeed=3;
+  spawnChance=0.05;
+}
+
+function setHard(){
+  fallSpeed=5;
+  spawnChance=0.08;
+} init(); draw(); })();
+window.addEventListener("load", function(){
+    setTimeout(function(){
+        document.getElementById("loader").style.display = "none";
+    }, 5000);
+});
+  </script>
+</body>
+ 
